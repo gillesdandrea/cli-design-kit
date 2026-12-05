@@ -1,46 +1,50 @@
 # cli-design-kit
 
-**Design CLIs your AI agents can actually use — without making them worse for humans.**
+One convention for command-line tools that AI agents and people both drive, a skill that applies it, and a verifier that checks a built binary against it.
 
-A CLI that's hard for an agent to drive (silent flags, free-text errors, surprise prompts on stdin) is usually also hard for a careful human to script. `cli-design-kit` ships a Claude Code plugin that turns that hunch into discipline: a `/design-cli` slash command with three modes (guided, audit, scaffold), a 20-rule runtime verifier that works on any CLI binary regardless of language, and a `bun` + `citty` starter that ships every pattern wired and passes the verifier out of the box. The patterns themselves come from [printing-press](https://github.com/mvanhorn/cli-printing-press) — *agent-native design is just good CLI design taken seriously*.
+The convention covers how a tool starts, names its commands and flags, prints results and errors, uses exit codes, writes its help, and hands an agent its instructions. It is the same for Rust and TypeScript. Each rule has an id (A2, C4, D2), a level and a check.
 
-## Install
+## What is here
+
+- [`skills/design-cli/`](skills/design-cli/SKILL.md): the `design-cli` skill. It designs a CLI before any code, reviews an existing one and reports findings by rule id, and fixes a finding.
+  - [`references/convention.md`](skills/design-cli/references/convention.md): the rules.
+  - [`references/examples.md`](skills/design-cli/references/examples.md): the rules as commands and their output.
+  - [`references/rust.md`](skills/design-cli/references/rust.md) and [`references/typescript.md`](skills/design-cli/references/typescript.md): how each stack implements them.
+  - [`references/skill-in-cli.md`](skills/design-cli/references/skill-in-cli.md): `--skill`, the stub that `setup` installs, the session-start note.
+  - [`references/mcp.md`](skills/design-cli/references/mcp.md): when a tool should also have an MCP server.
+- [`tools/design-cli-verify/`](tools/design-cli-verify/): the verifier. It runs a built binary and reports which rules it meets. It needs [bun](https://bun.sh).
+- [`docs/prior-art.md`](docs/prior-art.md): the sources behind the rules, and where the convention stands on each disputed point.
+
+## Install the skill
+
+Claude Code, as a plugin:
 
 ```sh
-/plugin marketplace add gillesdandrea/cli-design-kit   # or a local path: /plugin marketplace add /path/to/cli-design-kit
-/plugin install cli-design-kit
+/plugin install cli-design-kit --marketplace gillesdandrea/cli-design-kit
 ```
 
-Then `/design-cli` is available in any project.
-
-## Quick start
+Codex, IBM Bob and other agents, with the GitHub CLI:
 
 ```sh
-/design-cli                        # guided session
-/design-cli scaffold acme-cli      # generate a citty starter
-/design-cli audit ./path/to/cli    # check against every verifier rule
+gh skill install gillesdandrea/cli-design-kit design-cli --agent codex
+gh skill install gillesdandrea/cli-design-kit design-cli --agent bob
 ```
 
-## What's here
+The skill finds the verifier only in a checkout of this repository. Installed alone, it still designs and reviews, and says in its report that the verifier was not run.
 
-- **`commands/design-cli.md`** — the slash command. Three modes: `guided` (default), `audit <path>`, `scaffold <name>`.
-- **`docs/design-cli/`** — the knowledge base it loads:
-  - [`principles.md`](docs/design-cli/principles.md) — 14 patterns + the Creativity Ladder + anti-patterns. Framework-agnostic.
-  - [`recipes.md`](docs/design-cli/recipes.md) — the same patterns translated to `citty`.
-  - [`checklist.md`](docs/design-cli/checklist.md) — audit items, each tagged with a verifier rule ID.
-  - [`scaffold/`](docs/design-cli/scaffold/) — a `bun` + `citty` starter that ships all patterns wired (including a paired `SKILL.md` and a stdio MCP twin) and passes the verifier cleanly out of the box.
-- **`tools/design-cli-verify/`** — runtime verifier. Language-agnostic; works on any CLI binary. Includes cross-checks between the CLI, its `SKILL.md`, and an optional MCP twin.
-- **`tools/recipes-check/`** — extracts the TypeScript snippets from `recipes.md` and `tsc --noEmit`s them, so the docs can't rot.
-- **`.claude-plugin/`** — plugin + marketplace manifests.
+## Use it
 
-## Roadmap
+Ask the agent for one of the skill's four jobs:
 
-See [ROADMAP.md](ROADMAP.md).
+- design the CLI of a new tool, or a new command;
+- review a CLI against the convention;
+- fix a finding from a review;
+- change a tool's `--skill` guide or its `setup` command.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for repo layout, the source-corpus reference repos, and the local dev loop.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

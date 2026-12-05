@@ -1,18 +1,10 @@
-# Source-material repos (vendored for reference, not part of this project)
-/cli-printing-press/
-/printing-press-library/
-
-# Scaffolded demo CLIs produced by /design-cli (regenerable artifacts)
-/tools/design-cli-verify/demo-cli/
-**/demo-cli/
-
 # Build artifacts
 node_modules/
 dist/
 *.tsbuildinfo
 .cache/
 
-# Lockfiles for tools (kept inside the source-of-truth scaffold via its own .gitignore)
+# Lockfiles for tools
 bun.lock
 
 # Editor / OS
@@ -24,9 +16,6 @@ bun.lock
 
 # Local plan/scratch files
 *.local.md
-
-# Temp audit configs (e.g. .tmp-linear-audit/ from the source-corpus audit)
-/.tmp-*/
 
 # Beads / Dolt files (added by bd init)
 .dolt/

@@ -5,16 +5,16 @@
     "email": "gilles.dandrea@eyelite.net"
   },
   "metadata": {
-    "description": "Design CLIs that work for humans and AI agents.",
+    "description": "One convention for CLIs that AI agents and people both drive.",
     "version": "0.1.0"
   },
   "plugins": [
     {
       "name": "cli-design-kit",
       "source": "./",
-      "description": "Design a CLI for both humans and AI agents — /design-cli with guided, audit, and scaffold modes.",
+      "description": "The design-cli skill: design, review and fix a CLI against one convention for agents and people.",
       "category": "development",
-      "tags": ["cli", "agent", "scaffold", "audit"]
+      "tags": ["cli", "agent", "convention", "review"]
     }
   ]
 }
