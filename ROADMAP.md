@@ -2,19 +2,9 @@
 
 ## Open
 
-- **AST-based static checks** alongside the runtime verifier — catch pattern violations at build time, not just at audit time.
-- **End-to-end rehearsal of guided mode** — automated transcript replay against `/design-cli` (default mode) to catch slash-command regressions.
+- **The verifier on the convention's rule ids.** The verifier in `tools/design-cli-verify/` still checks an older rule set. Its replacement probes the rules of `convention.md` that can be checked from outside a binary, and runs commands under a terminal.
+- **Skill checks fed by `--contract`.** Rule G6 lets a tool print its commands and flags as JSON. With it, the verifier can check that every command and flag a tool's skill names exists, in any language.
 
 ## Considered, not committed
 
-- **Framework adapters beyond citty** — recipes for `oclif` (Node), `commander` (Node), `cobra` (Go), `clap` (Rust). Same patterns, framework-specific code.
-- **SKILL.md generation** — the verifier already cross-checks `SKILL.md` against the CLI; a generator that emits a starter `SKILL.md` from `agent-context` output would close the loop.
-- **`/design-cli pair`** — a dedicated mode for retrofitting an MCP twin onto an existing CLI (today the scaffold ships one; existing CLIs have to copy the pattern manually).
-
-## Done
-
-Originally listed as deferred follow-ups; now shipped:
-
-- CLI ↔ `SKILL.md` pairing verifier (commit `0024e32`)
-- MCP twin generation in the scaffold (commit `5cb3a3c`)
-- Audit against the source-corpus `linear-pp-cli` (commit `156c559`)
+- **A shared library per stack.** A Rust crate and a TypeScript package for the error enumeration, the output module and the help tests. The owner decided on 2026-12-05 to extract them when the ticket brick is built, with that brick as their first user.

@@ -1,9 +1,9 @@
 {
   "name": "cli-design-kit",
   "version": "0.1.0",
-  "description": "Design CLIs that work for humans and AI agents.",
+  "description": "One convention for CLIs that AI agents and people both drive, a skill and a verifier.",
   "private": true,
   "scripts": {
-    "recipes-check": "bun run tools/recipes-check/src/check.ts"
+    "test": "cd tools/design-cli-verify && bun test"
   }
 }

@@ -11,13 +11,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: oven-sh/setup-bun@v2
-      - name: Install root deps
-        run: bun install
-      - name: Install recipes-check deps
-        working-directory: tools/recipes-check
-        run: bun install
-      - name: Typecheck recipes.md
-        run: bun run recipes-check
       - name: Verifier tests
         working-directory: tools/design-cli-verify
         run: |

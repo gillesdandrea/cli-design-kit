@@ -1,6 +1,6 @@
 {
   "name": "cli-design-kit",
-  "description": "Design CLIs that work for both humans and AI agents — guided session, audit, and scaffold modes.",
+  "description": "One convention for CLIs that AI agents and people both drive, with a skill that designs, reviews and fixes a CLI against it.",
   "version": "0.1.0",
   "license": "MIT",
   "repository": "https://github.com/gillesdandrea/cli-design-kit",
@@ -8,5 +8,5 @@
     "name": "Gilles d'Andrea",
     "email": "gilles.dandrea@eyelite.net"
   },
-  "keywords": ["cli", "agent", "scaffold", "audit", "citty", "printing-press"]
+  "keywords": ["cli", "agent", "convention", "skill", "review", "rust", "typescript"]
 }
