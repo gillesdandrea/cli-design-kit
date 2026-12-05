@@ -12,7 +12,8 @@ jobs:
       - uses: actions/checkout@v6
       - uses: oven-sh/setup-bun@v2
       - name: Verifier tests
-        working-directory: tools/design-cli-verify
+        working-directory: tools/verify
         run: |
           bun install
+          bunx tsc --noEmit
           bun test

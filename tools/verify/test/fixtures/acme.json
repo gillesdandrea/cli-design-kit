@@ -1,0 +1,12 @@
+{
+  "bin": "./acme.ts",
+  "runner": "bun",
+  "brick": "acme",
+  "readCommands": ["status", "agent list", "agent show reviewer"],
+  "listCommand": "agent list",
+  "notFoundCommand": "agent show nobody",
+  "stateDirs": ["./.state"],
+  "sessionNoteCommand": "note",
+  "cwdDependent": true,
+  "timeoutMs": 2000
+}

@@ -1,0 +1,19 @@
+{
+  "name": "verify",
+  "version": "0.1.0",
+  "description": "Probes a built brick binary and reports, per rule id of the brick CLI convention, whether it meets the rule.",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "verify": "./src/verify.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.5.0"
+  }
+}

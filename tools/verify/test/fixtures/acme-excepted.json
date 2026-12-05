@@ -1,0 +1,21 @@
+{
+  "bin": "./acme.ts",
+  "runner": "bun",
+  "brick": "acme",
+  "readCommands": ["status", "agent list", "agent show reviewer"],
+  "listCommand": "agent list",
+  "notFoundCommand": "agent show nobody",
+  "stateDirs": ["./.state"],
+  "sessionNoteCommand": "note",
+  "cwdDependent": true,
+  "timeoutMs": 2000,
+  "exceptions": [
+    {
+      "rule": "A4",
+      "command": "agent list",
+      "reason": "agent list waits for every host to answer; a --timeout flag is planned",
+      "grantedBy": "the acme owner",
+      "grantedOn": "2026-12-05"
+    }
+  ]
+}

@@ -4,6 +4,6 @@
   "description": "One convention for CLIs that AI agents and people both drive, a skill and a verifier.",
   "private": true,
   "scripts": {
-    "test": "cd tools/design-cli-verify && bun test"
+    "test": "cd tools/verify && bun test"
   }
 }
