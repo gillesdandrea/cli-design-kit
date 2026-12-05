@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { ConfigError, resolveConfig } from "../src/config";
 import type { ConfigFile, Exception, RuleResult } from "../src/types";
@@ -187,5 +187,44 @@ describe("exceptions", () => {
     expect(() => resolveConfig({ ...base, exceptions: [{ ...full, rule: "no-prompt" }] }, import.meta.dir)).toThrow(ConfigError);
     expect(() => resolveConfig({ ...base, exceptions: [{ ...full, scope: "all" }] }, import.meta.dir)).toThrow(ConfigError);
     expect(() => resolveConfig({ ...base, exceptions: full }, import.meta.dir)).toThrow(ConfigError);
+  });
+});
+
+describe("stateDirs expansion", () => {
+  const env = { HOME: "/home/tester", STATE: "/srv/state", SUB: "acme" };
+  const dirs = (stateDirs: string[], e: Record<string, string | undefined> = env) =>
+    resolveConfig({ bin: ACME, runner: "bun", stateDirs }, import.meta.dir, e).stateDirs;
+
+  test("a leading ~ alone or ~/ is the home directory", () => {
+    expect(dirs(["~", "~/x", "~/.local/state/acme"])).toEqual(["/home/tester", "/home/tester/x", "/home/tester/.local/state/acme"]);
+  });
+
+  test("with no env given, ~ is this process's HOME", () => {
+    expect(resolveConfig({ bin: ACME, runner: "bun", stateDirs: ["~/x"] }, import.meta.dir).stateDirs).toEqual([join(homedir(), "x")]);
+  });
+
+  test("~user is left as written, so it resolves against the config's directory", () => {
+    expect(dirs(["~other/x"])).toEqual([join(import.meta.dir, "~other", "x")]);
+  });
+
+  test("$VAR and ${VAR} expand, and an expanded absolute path stays absolute", () => {
+    expect(dirs(["$STATE", "${STATE}/acme"])).toEqual(["/srv/state", "/srv/state/acme"]);
+  });
+
+  test("a variable in the middle of a path expands", () => {
+    expect(dirs(["/var/lib/$SUB/state", "~/.cache/${SUB}-tools"])).toEqual(["/var/lib/acme/state", "/home/tester/.cache/acme-tools"]);
+  });
+
+  test("an expanded relative path resolves against the config's directory", () => {
+    expect(dirs(["./$SUB"])).toEqual([join(import.meta.dir, "acme")]);
+  });
+
+  test("an unset variable is a config error naming the variable and the entry", () => {
+    expect(() => dirs(["~/.cache/$NO_SUCH_VERIFY_VAR"])).toThrow(ConfigError);
+    expect(() => dirs(["${NO_SUCH_VERIFY_VAR}/x"])).toThrow('stateDirs: "${NO_SUCH_VERIFY_VAR}/x" uses $NO_SUCH_VERIFY_VAR, which is not set');
+  });
+
+  test("other keys are not expanded", () => {
+    expect(() => resolveConfig({ bin: "$STATE/acme" }, import.meta.dir, env)).toThrow(`bin not found: ${join(import.meta.dir, "$STATE/acme")}`);
   });
 });

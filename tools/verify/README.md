@@ -43,7 +43,7 @@ A JSON object. Paths are relative to the config file. Unknown keys are an error.
   "readCommands": ["status", "agent list", "agent show reviewer"],
   "listCommand": "agent list",
   "notFoundCommand": "agent show nobody",
-  "stateDirs": ["/home/me/.local/state/acme"],
+  "stateDirs": ["~/.local/state/acme"],
   "sessionNoteCommand": "hook session-start",
   "cwdDependent": true
 }
@@ -57,7 +57,7 @@ A JSON object. Paths are relative to the config file. Unknown keys are an error.
 | `readCommands` | no | Commands that change nothing and print a result, without the binary's name (`"agent list"`). Words are split on spaces; quotes group words. Used by A3, A4, C1 to C4, D2 to D4, F1, F5. |
 | `listCommand` | no | A command that prints a listing, for C5. It is also treated as a read command. |
 | `notFoundCommand` | no | A read command that names something that does not exist, expected to exit 3. Used by C1, D1 to D4. |
-| `stateDirs` | no | Directories compared before and after the reads, for F1. They are not expanded: write `~` out. |
+| `stateDirs` | no | Directories compared before and after the reads, for F1. A leading `~` or `~/` is the home directory (`~user` is left as written). `$VAR` and `${VAR}` expand from the environment anywhere in the entry; a variable that is not set is a config error. Expansion comes first, then a relative path is resolved against the config file's directory. Only `stateDirs` is expanded. |
 | `sessionNoteCommand` | no | The command that prints the session-start note, for G4. |
 | `cwdDependent` | no | `true` when the brick's behaviour depends on the current directory, for A5. |
 | `probeAllCommands` | no | `true` to run the unknown-flag probe (A3) and the closed-stdin probe (A4) on every command found in `--help`, not only on the configured ones. See Safety. Default `false`. |
