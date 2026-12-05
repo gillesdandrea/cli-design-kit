@@ -34,7 +34,7 @@ Walk the user through, in order:
 1. **Domain and audience.** What API or domain? Who runs this CLI — humans, agents, or both? (Default: both.)
 2. **The Creativity Ladder rung.** Ask which rung they're aiming for (1=API wrapper → 5=behavioral insights). If they say "1", challenge: rung 2 (`--json`/`--select`/`--compact`) costs almost nothing. If they say "3+", verify reads dominate writes and the dataset fits on disk before committing to a `sync` store.
 3. **Command tree.** Propose verb-noun groupings (`<noun> <verb>`). Pull the framework command set from `principles.md` pattern #11 and confirm which to ship: `version`, `completion`, `doctor`, `which`, `agent-context`, `profile`, `feedback`. Reserve the names even if not all shipped.
-4. **Flag set.** Always include the universal globals (`--json`, `--compact`, `--select`, `--quiet`, `--no-color`, `--no-input`, `--yes`, `--dry-run`, `--no-cache`, `--data-source`, `--agent`, `--profile`). Point at recipe 0 (`${CLAUDE_PLUGIN_ROOT}/docs/design-cli/recipes.md#0--sharedglobal-args-helper`) for the citty syntax.
+4. **Flag set.** Keep approval explicit. For confirmation-gated writes, require `--yes` even in agent mode. Validate previews before opening stores or calling services. Always include the universal globals (`--json`, `--compact`, `--select`, `--quiet`, `--no-color`, `--no-input`, `--yes`, `--dry-run`, `--no-cache`, `--data-source`, `--agent`, `--profile`). Point at recipe 0 (`${CLAUDE_PLUGIN_ROOT}/docs/design-cli/recipes.md#0--sharedglobal-args-helper`) for the citty syntax.
 5. **Exit codes.** Restate the canon (0/2/3/4/5/7/10) and ask whether any domain-specific codes are needed.
 6. **Errors.** Confirm `fail()` is the only path to non-zero exits — no raw `throw`. Ask whether their API has auth/rate-limit shapes that need a custom classifier.
 7. **Caching.** Three layers: HTTP TTL, local sync store, `--data-source`. Pick à la carte. If they pick "all three", warn that sync is non-trivial — schema drift, partial syncs, eviction.
@@ -73,7 +73,7 @@ Argument: `<path>` to an existing CLI directory or binary.
 4. Build a `verify.json` config in a temp file. Subcommand pattern:
    ```json
    { "bin": "<absolute-path>", "runner": null,
-     "sampleReadCommand": "<best guess>", "sampleMutateCommand": "<best guess>",
+     "sampleReadCommand": "<best guess>", "sampleMutateCommand": "<valid confirmation-gated command against disposable data>",
      "capability": "<best guess>", "knownField": "id",
      "skill": "./SKILL.md",
      "mcpArgs": ["mcp"] }
@@ -81,7 +81,7 @@ Argument: `<path>` to an existing CLI directory or binary.
    Separate-binary pattern (printing-press style):
    ```json
    { "bin": "<absolute-path>", "runner": null,
-     "sampleReadCommand": "<best guess>", "sampleMutateCommand": "<best guess>",
+     "sampleReadCommand": "<best guess>", "sampleMutateCommand": "<valid confirmation-gated command against disposable data>",
      "capability": "<best guess>", "knownField": "id",
      "skill": "./SKILL.md",
      "mcpBin": "<absolute-path-to-mcp-binary>" }

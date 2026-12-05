@@ -32,7 +32,7 @@ Use this CLI when the user asks to read or mutate example records: list them, cr
 demo-cli example list --agent
 ```
 
-The `--agent` preset expands to `--json --compact --no-input --no-color --yes`, so the output is structured, terse, and free of TTY surprises.
+The `--agent` preset expands to `--json --compact --no-input --no-color`, so the output is structured, terse, and free of TTY surprises.
 
 ### Project specific fields
 

@@ -19,7 +19,7 @@ export default defineCommand({
     const interactive = process.stdin.isTTY && !args["no-input"];
     if (!args.yes && !interactive) {
       fail("usage", "refusing to create without --yes in non-interactive mode", {
-        hint: "pass --yes (or --agent) to proceed; --dry-run to preview",
+        hint: "pass --yes to proceed or --dry-run to preview",
         json: !!args.json,
       });
     }

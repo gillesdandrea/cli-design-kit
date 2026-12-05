@@ -13,6 +13,10 @@ export default defineCommand({
   meta: { name: "sync", description: "Populate the local store from the API" },
   args: withGlobals({}),
   async run({ args }) {
+    if (args["dry-run"]) {
+      emit({ wouldSync: sampleExamples.length, source: "stub" }, args);
+      return;
+    }
     // Replace this with a real fetch in your CLI.
     const count = writeExamples(sampleExamples);
     emit({ synced: count, source: "stub" }, args, () => `synced ${count} examples\n`);

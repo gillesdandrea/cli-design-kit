@@ -11,7 +11,7 @@ export const globalArgs = {
   "dry-run":   { type: "boolean", description: "Show what would happen, don't execute", default: false },
   "no-cache":  { type: "boolean", description: "Bypass HTTP cache", default: false },
   "data-source": { type: "string", default: "auto", description: "Data source: auto|live (auto = local store with live fallback)" },
-  agent:       { type: "boolean", description: "Preset: --json --compact --no-input --no-color --yes", default: false },
+  agent:       { type: "boolean", description: "Preset: --json --compact --no-input --no-color", default: false },
   profile:     { type: "string",  description: "Apply a saved flag profile" },
 } as const satisfies ArgsDef;
 

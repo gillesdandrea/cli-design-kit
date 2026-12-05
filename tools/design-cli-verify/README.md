@@ -33,7 +33,7 @@ bun run src/verify.ts ./path/to/config.json
 - `bin` — path to the CLI binary or script (relative to the config file).
 - `runner` — optional interpreter (`"bun"`, `"node"`, `"python"`, …). If null, `bin` is exec'd directly.
 - `sampleReadCommand` — a read-only invocation that produces records in JSON mode.
-- `sampleMutateCommand` — a mutating invocation. Used to verify `--dry-run`/`--yes` semantics.
+- `sampleMutateCommand` — a valid confirmation-gated invocation against disposable data. The verifier runs it without confirmation and expects usage exit 2.
 - `capability` — natural-language phrase your `which` should resolve.
 - `knownField` — a field guaranteed to exist on the read sample's records (used for `--select`).
 - `skill` *(optional)* — path to a SKILL.md to validate. When set, the four `skill-*` rules run; when absent, they warn "skill not configured" without failing.

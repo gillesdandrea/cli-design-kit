@@ -31,8 +31,8 @@ Each item maps to a `design-cli-verify` rule (right column). Run `bun run audit`
 
 ## Safety
 
-- [ ] Mutating commands support `--dry-run` and exit 0 with a preview — *manual review*
-- [ ] Mutating commands support `--yes`; refuse to act in non-TTY mode without it — `no-prompts`
+- [ ] Mutating commands support `--dry-run` and validate inputs, then exit 0 with a preview before any local or remote writes — *manual review*
+- [ ] Mutating commands support `--yes`; refuse to act in non-TTY mode without it, including under `--agent` (check the preset separately) — `no-prompts`
 - [ ] No interactive prompts when `--no-input` is set or stdin is piped — `no-prompts`
 
 ## Naming

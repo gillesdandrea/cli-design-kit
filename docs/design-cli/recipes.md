@@ -21,7 +21,7 @@ export const globalArgs = {
   "dry-run":     { type: "boolean", description: "Show what would happen, don't execute", default: false },
   "no-cache":    { type: "boolean", description: "Bypass HTTP cache", default: false },
   "data-source": { type: "string",  default: "auto", description: "Data source: auto|live" },
-  agent:         { type: "boolean", description: "Preset: --json --compact --no-input --no-color --yes", default: false },
+  agent:         { type: "boolean", description: "Preset: --json --compact --no-input --no-color", default: false },
   profile:       { type: "string",  description: "Apply a saved flag profile" },
 } as const satisfies ArgsDef;
 
@@ -44,7 +44,6 @@ export type CommonArgs = {
   compact?: boolean;
   "no-input"?: boolean;
   "no-color"?: boolean;
-  yes?: boolean;
 };
 
 export function applyAgentPreset(args: CommonArgs): void {
@@ -53,7 +52,6 @@ export function applyAgentPreset(args: CommonArgs): void {
   args.compact = true;
   args["no-input"] = true;
   args["no-color"] = true;
-  args.yes = true;
 }
 ```
 
@@ -257,7 +255,7 @@ export default defineCommand({
     const interactive = process.stdin.isTTY && !args["no-input"];
     if (!args.yes && !interactive) {
       fail("usage", "refusing to create without --yes in non-interactive mode", {
-        hint: "pass --yes (or --agent) to proceed; --dry-run to preview",
+        hint: "pass --yes to proceed or --dry-run to preview",
         json: !!args.json,
       });
     }
@@ -322,14 +320,35 @@ function applyCompact<T extends Record<string, unknown>>(record: T, args: { comp
 
 ## 9 — Layered caching
 
+Open persistent databases on first use so previews can run against an empty home directory.
+
+```ts
+// src/database.ts
+import { Database } from "bun:sqlite";
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+
+export function lazyDatabase(path: string, schema: string): () => Database {
+  let database: Database | undefined;
+  return () => {
+    if (!database) {
+      mkdirSync(dirname(path), { recursive: true });
+      const opened = new Database(path, { create: true });
+      opened.run(schema);
+      database = opened;
+    }
+    return database;
+  };
+}
+```
+
 ### HTTP TTL cache
 
 ```ts
 // src/cache.ts
-import { Database } from "bun:sqlite";
+import { lazyDatabase } from "./database";
 
-const db = new Database(`${process.env.HOME}/.cache/demo-cli/http.sqlite`, { create: true });
-db.run(`CREATE TABLE IF NOT EXISTS http (key TEXT PRIMARY KEY, body TEXT, expiresAt INTEGER)`);
+const db = lazyDatabase(`${process.env.HOME}/.cache/demo-cli/http.sqlite`, `CREATE TABLE IF NOT EXISTS http (key TEXT PRIMARY KEY, body TEXT, expiresAt INTEGER)`);
 
 const TTL_MS = 5 * 60 * 1000;
 
@@ -337,15 +356,15 @@ export async function cachedFetch(url: string, init: RequestInit & { noCache?: b
   const key = `${init.method ?? "GET"} ${url}`;
   if (init.method && init.method !== "GET") return fetch(url, init);
   if (init.noCache) {
-    db.run(`DELETE FROM http WHERE key = ?`, [key]);
+    db().run(`DELETE FROM http WHERE key = ?`, [key]);
   } else {
-    const row = db.query<{ body: string; expiresAt: number }, [string]>(`SELECT body, expiresAt FROM http WHERE key = ?`).get(key);
+    const row = db().query<{ body: string; expiresAt: number }, [string]>(`SELECT body, expiresAt FROM http WHERE key = ?`).get(key);
     if (row && row.expiresAt > Date.now()) return new Response(row.body);
   }
   const res = await fetch(url, init);
   if (res.ok) {
     const body = await res.clone().text();
-    db.run(`INSERT OR REPLACE INTO http (key, body, expiresAt) VALUES (?, ?, ?)`, [key, body, Date.now() + TTL_MS]);
+    db().run(`INSERT OR REPLACE INTO http (key, body, expiresAt) VALUES (?, ?, ?)`, [key, body, Date.now() + TTL_MS]);
   }
   return res;
 }
@@ -355,13 +374,12 @@ export async function cachedFetch(url: string, init: RequestInit & { noCache?: b
 
 ```ts
 // src/store.ts
-import { Database } from "bun:sqlite";
-export const store = new Database(`${process.env.HOME}/.local/share/demo-cli/store.sqlite`, { create: true });
-store.run(`CREATE TABLE IF NOT EXISTS issues (id TEXT PRIMARY KEY, json TEXT, syncedAt INTEGER)`);
+import { lazyDatabase } from "./database";
+export const store = lazyDatabase(`${process.env.HOME}/.local/share/demo-cli/store.sqlite`, `CREATE TABLE IF NOT EXISTS issues (id TEXT PRIMARY KEY, json TEXT, syncedAt INTEGER)`);
 
 export async function readIssues(args: { dataSource: "auto" | "live" }, fetchLive: () => Promise<unknown[]>): Promise<{ source: "local" | "live"; data: unknown[] }> {
   if (args.dataSource === "live") return { source: "live", data: await fetchLive() };
-  const rows = store.query<{ json: string }, []>(`SELECT json FROM issues`).all();
+  const rows = store().query<{ json: string }, []>(`SELECT json FROM issues`).all();
   if (rows.length > 0) return { source: "local", data: rows.map(r => JSON.parse(r.json)) };
   return { source: "live", data: await fetchLive() };
 }
@@ -371,13 +389,20 @@ export async function readIssues(args: { dataSource: "auto" | "live" }, fetchLiv
 // src/commands/sync.ts
 import { defineCommand } from "citty";
 import { store } from "../store";
+import { withGlobals } from "../flags";
+import { emit } from "../output";
 
 export default defineCommand({
   meta: { name: "sync", description: "Populate the local store from the API" },
-  async run() {
+  args: withGlobals({}),
+  async run({ args }) {
+    if (args["dry-run"]) {
+      emit({ wouldSync: "issues" }, args);
+      return;
+    }
     const live = (await fetch("https://api.example.com/issues").then(r => r.json())) as { id: string }[];
-    const stmt = store.prepare(`INSERT OR REPLACE INTO issues (id, json, syncedAt) VALUES (?, ?, ?)`);
-    const tx = store.transaction((rows: { id: string; json: string }[]) => {
+    const stmt = store().prepare(`INSERT OR REPLACE INTO issues (id, json, syncedAt) VALUES (?, ?, ?)`);
+    const tx = store().transaction((rows: { id: string; json: string }[]) => {
       for (const r of rows) stmt.run(r.id, r.json, Date.now());
     });
     tx(live.map(i => ({ id: i.id, json: JSON.stringify(i) })));
@@ -480,27 +505,62 @@ async function ping(url: string): Promise<boolean> {
 ```ts
 // src/commands/profile.ts
 import { defineCommand } from "citty";
-import { Database } from "bun:sqlite";
+import { lazyDatabase } from "../database";
 
-const db = new Database(`${process.env.HOME}/.config/demo-cli/profiles.sqlite`, { create: true });
-db.run(`CREATE TABLE IF NOT EXISTS profiles (name TEXT PRIMARY KEY, json TEXT)`);
+const dbPath = `${process.env.HOME}/.config/demo-cli/profiles.sqlite`;
+const db = lazyDatabase(dbPath, `CREATE TABLE IF NOT EXISTS profiles (name TEXT PRIMARY KEY, json TEXT)`);
+
+export function loadProfile(name: string): Record<string, unknown> | null {
+  const row = db().query<{ json: string }, [string]>(`SELECT json FROM profiles WHERE name = ?`).get(name);
+  if (!row) return null;
+  return JSON.parse(row.json) as Record<string, unknown>;
+}
+
+const dryRun = { type: "boolean", description: "Preview without changing profiles" } as const;
 
 export default defineCommand({
   meta: { name: "profile", description: "Save / load named flag profiles" },
   subCommands: {
     save: defineCommand({
-      meta: { name: "save" },
-      args: { name: { type: "positional", required: true }, json: { type: "string", required: true } },
+      meta: { name: "save", description: "Save a profile (--json '{\"data-source\":\"live\"}')" },
+      args: {
+        "dry-run": dryRun,
+        name: { type: "positional", required: true },
+        json: { type: "string", required: true, description: "Flag values as JSON" },
+      },
       run({ args }) {
-        // Citty positional/string args are typed `string | boolean | string[]` — narrow with String().
-        db.run(`INSERT OR REPLACE INTO profiles (name, json) VALUES (?, ?)`, [String(args.name), String(args.json)]);
+        const name = String(args.name);
+        const json = String(args.json);
+        try {
+          JSON.parse(json);
+        } catch {
+          process.stderr.write(`error: --json is not valid JSON\n`);
+          process.exit(2);
+        }
+        if (args["dry-run"]) {
+          process.stdout.write(`would save profile ${name}\n`);
+          return;
+        }
+        db().run(`INSERT OR REPLACE INTO profiles (name, json) VALUES (?, ?)`, [name, json]);
+        process.stdout.write(`saved profile ${name}\n`);
       },
     }),
     list: defineCommand({
-      meta: { name: "list" },
+      meta: { name: "list", description: "List saved profiles" },
       run() {
-        const rows = db.query<{ name: string }, []>(`SELECT name FROM profiles`).all();
+        const rows = db().query<{ name: string }, []>(`SELECT name FROM profiles ORDER BY name`).all();
         for (const r of rows) process.stdout.write(`${r.name}\n`);
+      },
+    }),
+    delete: defineCommand({
+      meta: { name: "delete", description: "Delete a profile" },
+      args: { "dry-run": dryRun, name: { type: "positional", required: true } },
+      run({ args }) {
+        if (args["dry-run"]) {
+          process.stdout.write(`would delete profile ${args.name}\n`);
+          return;
+        }
+        db().run(`DELETE FROM profiles WHERE name = ?`, [String(args.name)]);
       },
     }),
   },

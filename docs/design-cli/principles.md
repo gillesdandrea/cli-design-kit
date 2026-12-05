@@ -22,7 +22,7 @@ Bad CLIs pick a side. Good CLIs offer both modes and switch deterministically �
 
 ### 1. Single `--agent` preset flag
 
-A single flag that expands to the agent posture: `--json --compact --no-input --no-color --yes`. Agents need one thing to remember; humans never see it. The preset is a *contract*: documented, stable, and never silently changes its expansion. If you add `--no-pager` to the agent posture, it's a minor version bump on the CLI.
+A single flag that expands to the agent posture: `--json --compact --no-input --no-color`. Agents need one thing to remember; humans never see it. The preset is a *contract*: documented, stable, and never silently changes its expansion. If you add `--no-pager` to the agent posture, it's a minor version bump on the CLI.
 
 ### 2. Auto-JSON when piped
 
@@ -68,8 +68,8 @@ A failed command should:
 
 Interactive prompts are agent-hostile. Two flags eliminate them:
 
-- `--dry-run` — preview the request/operation without executing. For mutations, print the diff and exit 0.
-- `--yes` (or `--no-input`) — skip all confirmations. For agents and CI.
+- `--dry-run` — preview the request/operation without executing. Validate the inputs, print the intended changes, and exit 0 before network calls or local writes, including database initialization.
+- `--yes` supplies explicit confirmation. With `--no-input` or `--agent`, refuse a confirmation-gated write unless the caller supplies `--yes`.
 
 Default behavior of mutations should be: print what would happen, require explicit `--launch` / `--send` / `--confirm` (whichever verb is honest) to actually act. Don't silently mutate when stdin is a pipe.
 

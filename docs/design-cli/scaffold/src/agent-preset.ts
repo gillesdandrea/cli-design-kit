@@ -4,7 +4,6 @@ export type CommonArgs = {
   compact?: boolean;
   "no-input"?: boolean;
   "no-color"?: boolean;
-  yes?: boolean;
 };
 
 export function applyAgentPreset(args: CommonArgs): void {
@@ -13,5 +12,4 @@ export function applyAgentPreset(args: CommonArgs): void {
   args.compact = true;
   args["no-input"] = true;
   args["no-color"] = true;
-  args.yes = true;
 }
