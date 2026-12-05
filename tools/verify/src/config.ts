@@ -1,4 +1,5 @@
 import { existsSync, statSync } from "node:fs";
+import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, resolve } from "node:path";
 import { words } from "./run";
 import type { Config, ConfigFile, Exception } from "./types";
@@ -68,8 +69,31 @@ function check(raw: unknown): ConfigFile {
   return o as unknown as ConfigFile;
 }
 
-/** Resolves a config object. Relative paths are relative to `baseDir`, the config file's directory. */
-export function resolveConfig(raw: unknown, baseDir: string): Config {
+/**
+ * Expands a `stateDirs` entry: a leading `~` alone or `~/` becomes the home
+ * directory, and `$VAR` or `${VAR}` anywhere becomes the variable's value.
+ * `~user` stays as written. A variable that is not set is a config error.
+ */
+export function expandPath(entry: string, env: Record<string, string | undefined>): string {
+  // Variables expand only in what the entry spells out, not in the home path.
+  const vars = (s: string): string =>
+    s.replace(/\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))/g, (_, braced: string | undefined, bare: string | undefined) => {
+      const name = (braced ?? bare)!;
+      const value = env[name];
+      if (value === undefined) throw new ConfigError(`stateDirs: ${JSON.stringify(entry)} uses $${name}, which is not set`);
+      return value;
+    });
+  const home = env.HOME ?? homedir();
+  if (entry === "~") return home;
+  if (entry.startsWith("~/")) return home + vars(entry.slice(1));
+  return vars(entry);
+}
+
+/**
+ * Resolves a config object. Relative paths are relative to `baseDir`, the
+ * config file's directory. `stateDirs` entries are expanded with `env` first.
+ */
+export function resolveConfig(raw: unknown, baseDir: string, env: Record<string, string | undefined> = process.env): Config {
   const c = check(raw);
   let bin: string;
   if (isAbsolute(c.bin)) bin = c.bin;
@@ -88,7 +112,7 @@ export function resolveConfig(raw: unknown, baseDir: string): Config {
     listCommand,
     notFoundCommand: c.notFoundCommand ? words(c.notFoundCommand) : undefined,
     sessionNoteCommand: c.sessionNoteCommand ? words(c.sessionNoteCommand) : undefined,
-    stateDirs: c.stateDirs?.map(d => resolve(baseDir, d)),
+    stateDirs: c.stateDirs?.map(d => resolve(baseDir, expandPath(d, env))),
     cwdDependent: c.cwdDependent,
     probeAllCommands: c.probeAllCommands ?? false,
     timeoutMs: c.timeoutMs ?? 5000,

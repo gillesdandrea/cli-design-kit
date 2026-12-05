@@ -84,3 +84,19 @@ describe("verify.ts with a declared exception", () => {
     expect(r.stderr).toContain("verify: exceptions[0]: reason is required");
   });
 });
+
+describe("verify.ts with stateDirs naming an unset variable", () => {
+  test("exits 2 and names the variable and the entry", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "verify-cfg-"));
+    const path = join(dir, "unset.json");
+    writeFileSync(path, JSON.stringify({ bin: join(import.meta.dir, "fixtures", "acme.ts"), runner: "bun", stateDirs: ["$VERIFY_TEST_UNSET/acme"] }));
+    const env = { ...process.env } as Record<string, string>;
+    delete env.VERIFY_TEST_UNSET;
+    const proc = Bun.spawn(["bun", join(ROOT, "src", "verify.ts"), path], { env, stdout: "pipe", stderr: "pipe" });
+    const stderr = await new Response(proc.stderr).text();
+    const code = await proc.exited;
+    rmSync(dir, { recursive: true, force: true });
+    expect(code).toBe(2);
+    expect(stderr).toBe('verify: stateDirs: "$VERIFY_TEST_UNSET/acme" uses $VERIFY_TEST_UNSET, which is not set\n');
+  });
+});
