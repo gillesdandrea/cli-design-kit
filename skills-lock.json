@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "write-better": {
+      "commit": "8f0ed399053508e3f4abda0a58b91c5393f9c871",
+      "computedHash": "0c034f91c384985d261fd6d4109a01101789c8402e8c9acf0c1b2c0d002916f9",
+      "skillPath": "skills/write-better/SKILL.md",
+      "source": "plannotator/write-better",
+      "sourceType": "github"
+    },
+    "writing-for-agents": {
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca",
+      "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
