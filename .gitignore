@@ -27,3 +27,10 @@ bun.lock
 
 # Temp audit configs (e.g. .tmp-linear-audit/ from the source-corpus audit)
 /.tmp-*/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
