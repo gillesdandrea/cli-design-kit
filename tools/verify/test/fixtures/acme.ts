@@ -109,7 +109,7 @@ const HELP: Record<string, string> = {
     "",
   ].join("\n"),
   "agent show": "Show one agent. Changes nothing.\n\nUsage: acme agent show <name> [--json]\n\nFlags:\n      --json      Print JSON\n  -h, --help      Print help\n\nExit codes:\n  3  no agent of that name\n",
-  setup: "Install the skill stub and hooks. Writes.\n\nUsage: acme setup [--dry-run]\n\nFlags:\n      --dry-run   Print what would change\n  -h, --help      Print help\n",
+  setup: "Install the skill stub and hooks. Writes.\n\nUsage: acme setup <agent>... [--dry-run]\n\nFlags:\n      --dry-run   Print what would change\n  -h, --help      Print help\n",
   note: "Print the session-start note. Changes nothing.\n\nUsage: acme note\n\nFlags:\n  -h, --help      Print help\n",
 };
 

@@ -45,7 +45,7 @@ Done when the finding's check in the convention passes and every caller on the l
 
 `references/skill-in-cli.md` gives the design: what `--skill` prints, what goes in the guide and its budget, the stub that `setup` installs for each agent, the session-start note, and when a second skill is justified. The rules are G1 to G5.
 
-Done when the tool's skill tests pass (G2) and `setup --dry-run` reports what the design says for each agent.
+Done when the tool's skill tests pass (G2) and `setup claude codex bob --dry-run` reports what the design says for each agent.
 
 ## The owner decides
 

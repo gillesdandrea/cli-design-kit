@@ -93,7 +93,7 @@ $ acme agent wait reviewer --until idle --timeout 10m --json    # on stdout, exi
 ## `setup` (G3, G5)
 
 ```console
-$ acme setup                        # every agent found on this machine
+$ acme setup claude codex bob       # the agents named, separated by spaces
 claude  hooks created    ~/.claude/settings.json
         skill created    ~/.claude/skills/acme
 codex   hooks created    ~/.codex/hooks.json
@@ -101,14 +101,27 @@ codex   hooks created    ~/.codex/hooks.json
 bob     hooks unchanged  ~/.bob/settings/settings.json
         skill created    ~/.bob/skills/acme
 
-$ acme setup claude bob             # only these
-$ acme setup --check                # report only; exit 0 when all is current, else 1
-$ acme setup --remove               # take out what setup installed, nothing else
-$ acme setup --dry-run              # what would change
-$ acme setup --project              # this repository instead of the account
+$ acme setup                        # no agent named
+acme: name the agents: setup claude codex bob (found: claude, codex)
+hint: acme setup claude codex
+$ echo $?
+2
+
+$ acme setup --remove               # found: the agents with something installed
+acme: name the agents: setup claude codex bob --remove (found: claude, codex, bob)
+hint: acme setup claude codex bob --remove
+$ echo $?
+2
+
+$ acme setup --check                # every agent found; exit 0 when all is current, else 1
+$ acme setup codex --remove         # take out what setup installed for codex, nothing else
+$ acme setup claude --dry-run       # what would change
+$ acme setup claude --project       # this repository instead of the account
 $ acme setup --snippet              # the line for AGENTS.md
-$ acme setup --mcp                  # in a brick with an MCP server
+$ acme setup claude --mcp           # in a brick with an MCP server
 ```
+
+`--remove` takes out what belongs to each agent named. What all three share goes with the last of them, so `acme setup codex --remove` leaves it for `claude` and `bob`.
 
 The agent is an argument, so every flag is on one page, `acme setup --help` (E5).
 

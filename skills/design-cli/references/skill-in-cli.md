@@ -2,7 +2,7 @@
 
 Each brick compiles its skill into the binary and prints it with `--skill`. What `setup` installs in an agent is a short stub that tells the agent to run that command, so the guide always matches the installed binary. A brick with more than one guide addresses them as `--skill <topic>`, and each topic that has its own reason to be used is installed as its own stub.
 
-The owner agreed to this design on 2026-12-05: the stub, `--skill <topic>`, and the `setup` flags. The rules are G1 to G5 in [`convention.md`](convention.md).
+The owner agreed to this design on 2026-12-05: the stub, `--skill <topic>`, and the `setup` flags. On 2026-12-06 the owner decided that `setup` acts only on the agents it is given. The rules are G1 to G5 in [`convention.md`](convention.md).
 
 ## How agents find instructions
 
@@ -71,7 +71,7 @@ A change of behaviour and the change to the skill are one commit.
 
 ## What `setup` installs
 
-`<brick> setup [<agent>…]` writes a stub into each agent's skill directory. The agents are `claude`, `codex` and `bob`; with none named, every agent found on the machine:
+`<brick> setup <agent>…` writes a stub into the skill directory of each agent named, separated by spaces: `setup claude codex`. The agents are `claude`, `codex` and `bob`. With none named, `setup`, `setup --remove` and `setup --dry-run` exit 2 and list the agents found, and `setup --check` reports every agent found (rule G3). The directories:
 
 | Agent | User scope | Project scope (`--project`) |
 |---|---|---|
